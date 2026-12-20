@@ -116,11 +116,11 @@ export async function initGeminiClient(): Promise<void> {
           setTimeout(() => reject(new Error('Connection timeout')), 10000)
         })
 
-        // Test connection with user's preferred model or flash (better free tier limits)
-        const connectionPromise = genAI.models.generateContent({
-          model: initModel,
-          contents: 'Test connection',
-        })
+        // Test connection with a model metadata lookup (models.get): it checks the key and
+        // the model id without generating anything, so it is not billed. The old
+        // generateContent('Test connection') billed ~185 output tokens per server start
+        // (thinking included), which added up when another tool spawned this server often.
+        const connectionPromise = genAI.models.get({ model: initModel })
         const result = await Promise.race([connectionPromise, timeoutPromise])
 
         if (!result) {
